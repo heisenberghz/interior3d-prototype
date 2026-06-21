@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { TransformControls, Box } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import { useEditorStore } from '@/store/editorStore';
 import { SceneObject } from '@/types';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 
 interface FurnitureObjectProps {
@@ -18,7 +19,63 @@ export function FurnitureObject({ object }: FurnitureObjectProps) {
   const isSelected = project.selectedObjectId === object.id;
   const { camera } = useThree();
 
-  // Create a simple colored box as placeholder for real models
+  const [model, setModel] = useState<THREE.Group | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  // Load the GLB model from modelUrl
+  useEffect(() => {
+    if (!object.modelUrl || object.modelUrl.startsWith('box://') || object.modelUrl === '') {
+      setModel(null);
+      setHasError(false);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    setHasError(false);
+
+    const loader = new GLTFLoader();
+    loader.load(
+      object.modelUrl,
+      (gltf) => {
+        // Enable shadows recursively
+        gltf.scene.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+
+            // Optional: apply color tint to mesh standard materials if specified
+            const mesh = child as THREE.Mesh;
+            if (mesh.material && object.color) {
+              const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+              materials.forEach((mat) => {
+                if ('color' in mat) {
+                  (mat as any).color.set(object.color);
+                }
+              });
+            }
+          }
+        });
+
+        setModel(gltf.scene);
+        setHasError(false);
+        setIsLoading(false);
+      },
+      undefined,
+      (err) => {
+        console.warn('Failed to load GLB model:', object.modelUrl, err);
+        setHasError(true);
+        setIsLoading(false);
+      }
+    );
+  }, [object.modelUrl, object.color]);
+
+  // Clone scene so multiple instances of the same model don't conflict
+  const clonedScene = useMemo(() => {
+    return model ? model.clone() : null;
+  }, [model]);
+
   const boxColor = object.color || '#cccccc';
 
   const handleTransformChange = () => {
@@ -41,6 +98,23 @@ export function FurnitureObject({ object }: FurnitureObjectProps) {
       groupRef.current.position.y = 0;
       handleTransformChange();
     }
+  };
+
+  const renderModelOrBox = () => {
+    if (clonedScene) {
+      return <primitive object={clonedScene} />;
+    }
+
+    return (
+      <Box args={[1, 1, 1]}>
+        <meshStandardMaterial 
+          color={boxColor} 
+          transparent={isLoading}
+          opacity={isLoading ? 0.6 : 1.0}
+          wireframe={hasError}
+        />
+      </Box>
+    );
   };
 
   if (!object.visible) return null;
@@ -70,18 +144,10 @@ export function FurnitureObject({ object }: FurnitureObjectProps) {
           showY={true}
           showZ={true}
         >
-          <group>
-            <Box args={[1, 1, 1]}>
-              <meshStandardMaterial color={boxColor} />
-            </Box>
-          </group>
+          <group>{renderModelOrBox()}</group>
         </TransformControls>
       ) : (
-        <group>
-          <Box args={[1, 1, 1]}>
-            <meshStandardMaterial color={boxColor} />
-          </Box>
-        </group>
+        <group>{renderModelOrBox()}</group>
       )}
 
       {/* Selection ring */}

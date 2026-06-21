@@ -7,12 +7,13 @@ import * as THREE from 'three';
 export function FloorPlane() {
   const meshRef = useRef<THREE.Mesh>(null);
   const { project } = useEditorStore();
-  const { roomPhoto } = project;
+  const { roomPhoto, roomScanUrl } = project;
+
+  const floorBoundaries = roomPhoto?.boundaries.filter((b) => b.type === 'floor') || [];
+  const hasFloorBoundaries = floorBoundaries.length > 0;
 
   const geometry = useMemo(() => {
-    const floorBoundaries = roomPhoto?.boundaries.filter((b) => b.type === 'floor');
-
-    if (!floorBoundaries || floorBoundaries.length === 0) {
+    if (floorBoundaries.length === 0) {
       // Default floor if no boundaries drawn
       return new THREE.PlaneGeometry(6, 6);
     }
@@ -38,7 +39,9 @@ export function FloorPlane() {
 
     shape.closePath();
     return new THREE.ShapeGeometry(shape);
-  }, [roomPhoto?.boundaries]);
+  }, [floorBoundaries]);
+
+  if (roomScanUrl && !hasFloorBoundaries) return null;
 
   return (
     <mesh

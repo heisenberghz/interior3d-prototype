@@ -45,6 +45,8 @@ export interface Project {
   createdAt: string;
   updatedAt: string;
   roomPhoto: RoomPhoto | null;
+  roomScanUrl: string | null;
+  meshyApiKey: string | null;
   objects: SceneObject[];
   selectedObjectId: string | null;
   viewMode: '3d' | 'before-after' | 'photo';

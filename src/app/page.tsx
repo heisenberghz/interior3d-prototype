@@ -9,8 +9,8 @@ import { BeforeAfterComparison } from '@/components/viewer/BeforeAfterComparison
 import { useEditorStore } from '@/store/editorStore';
 
 export default function Home() {
-  const { project } = useEditorStore();
-  const { viewMode, isLoading, loadingMessage, error } = project;
+  const { project, isLoading, loadingMessage, error } = useEditorStore();
+  const { viewMode } = project;
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -23,8 +23,8 @@ export default function Home() {
         }
       }
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        const { selectedObjectId, removeObject } = useEditorStore.getState();
-        if (selectedObjectId) removeObject(selectedObjectId);
+        const { project, removeObject } = useEditorStore.getState();
+        if (project.selectedObjectId) removeObject(project.selectedObjectId);
       }
     };
 

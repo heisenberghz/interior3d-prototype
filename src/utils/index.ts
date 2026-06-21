@@ -11,6 +11,8 @@ export const createDefaultProject = (): Project => ({
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   roomPhoto: null,
+  roomScanUrl: null,
+  meshyApiKey: null,
   objects: [],
   selectedObjectId: null,
   viewMode: '3d',

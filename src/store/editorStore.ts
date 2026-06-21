@@ -22,8 +22,10 @@ interface EditorStore {
   removeObject: (id: string) => void;
   selectObject: (id: string | null) => void;
 
-  // Room photo
+  // Room photo & scan
   setRoomPhoto: (photo: RoomPhoto) => void;
+  setRoomScanUrl: (url: string | null) => void;
+  setMeshyApiKey: (key: string | null) => void;
   addBoundary: (boundary: RoomBoundary) => void;
   removeBoundary: (id: string) => void;
 
@@ -126,6 +128,29 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       project: {
         ...project,
         roomPhoto: photo,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  },
+
+  setRoomScanUrl: (url) => {
+    const { project, pushHistory } = get();
+    pushHistory();
+    set({
+      project: {
+        ...project,
+        roomScanUrl: url,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  },
+
+  setMeshyApiKey: (key) => {
+    const { project } = get();
+    set({
+      project: {
+        ...project,
+        meshyApiKey: key,
         updatedAt: new Date().toISOString(),
       },
     });

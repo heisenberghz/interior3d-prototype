@@ -6,6 +6,7 @@ import { RoomPhotoPlane } from './RoomPhotoPlane';
 import { FloorPlane } from './FloorPlane';
 import { WallSegments } from './WallSegments';
 import { FurnitureObject } from './FurnitureObject';
+import { RoomScanObject } from './RoomScanObject';
 
 export function SceneContent() {
   const { project } = useEditorStore();
@@ -25,6 +26,9 @@ export function SceneContent() {
     <>
       {/* Room photo as background plane */}
       {viewMode !== 'photo' && <RoomPhotoPlane />}
+
+      {/* 3D Room Scan model */}
+      <RoomScanObject />
 
       {/* Procedural room geometry */}
       <FloorPlane />
