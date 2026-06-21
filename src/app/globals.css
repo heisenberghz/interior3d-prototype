@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --studio-bg: #f8f9fa;
+  --studio-panel: #ffffff;
+  --studio-border: #e9ecef;
+  --studio-text: #212529;
+  --studio-text-muted: #6c757d;
+  --accent: #0ea5e9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ced4da;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #adb5bd;
+}
+
+/* Canvas container */
+.canvas-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #1a1d20;
+}
+
+.canvas-container canvas {
+  display: block;
+}
+
+/* Drag ghost */
+.dragging {
+  opacity: 0.5;
+  cursor: grabbing !important;
+}
+
+/* Selection ring */
+.selected-object {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tool button active state */
+.tool-active {
+  background: var(--accent);
+  color: white;
+}
+
+/* Property input */
+.property-input {
+  @apply w-full px-2 py-1 text-sm border border-studio-200 rounded bg-white focus:outline-none focus:border-accent-400 transition-colors;
+}
+
+/* Before/After slider */
+.comparison-slider {
+  position: relative;
+  overflow: hidden;
+  cursor: col-resize;
+}
+
+.comparison-slider .after-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 50% 0 0);
+}
+
+.comparison-slider .slider-handle {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 100%;
+  background: white;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  z-index: 10;
+}
+
+.comparison-slider .slider-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  background: white;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
