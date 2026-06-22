@@ -46,10 +46,14 @@ export interface Project {
   updatedAt: string;
   roomPhoto: RoomPhoto | null;
   roomScanUrl: string | null;
+  panoramaUrl: string | null;
+  panoramaMode: 'sphere' | 'room_box' | null;
+  panoramaDimensions: { width: number; height: number; depth: number } | null;
   meshyApiKey: string | null;
+  reconstructionPhotos: string[];
   objects: SceneObject[];
   selectedObjectId: string | null;
-  viewMode: '3d' | 'before-after' | 'photo';
+  viewMode: '3d' | 'before-after' | 'photo' | 'panorama';
   tool: 'select' | 'draw-wall' | 'draw-floor' | 'place' | 'paint';
 }
 
@@ -74,4 +78,4 @@ export interface EditorState {
 }
 
 export type Tool = 'select' | 'draw-wall' | 'draw-floor' | 'place' | 'paint';
-export type ViewMode = '3d' | 'before-after' | 'photo';
+export type ViewMode = '3d' | 'before-after' | 'photo' | 'panorama';

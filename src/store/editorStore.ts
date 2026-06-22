@@ -25,7 +25,11 @@ interface EditorStore {
   // Room photo & scan
   setRoomPhoto: (photo: RoomPhoto) => void;
   setRoomScanUrl: (url: string | null) => void;
+  setPanorama: (url: string | null) => void;
+  setPanoramaMode: (mode: 'sphere' | 'room_box' | null) => void;
+  updatePanoramaDimensions: (dimensions: { width: number; height: number; depth: number }) => void;
   setMeshyApiKey: (key: string | null) => void;
+  setReconstructionPhotos: (photos: string[]) => void;
   addBoundary: (boundary: RoomBoundary) => void;
   removeBoundary: (id: string) => void;
 
@@ -145,12 +149,62 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     });
   },
 
+  setPanorama: (url) => {
+    const { project, pushHistory } = get();
+    pushHistory();
+    set({
+      project: {
+        ...project,
+        panoramaUrl: url,
+        panoramaMode: url ? 'sphere' : null,
+        // If we load a panorama, we default the viewMode to 'panorama'
+        viewMode: url ? 'panorama' : project.viewMode,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  },
+
+  setPanoramaMode: (mode) => {
+    const { project, pushHistory } = get();
+    pushHistory();
+    set({
+      project: {
+        ...project,
+        panoramaMode: mode,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  },
+
+  updatePanoramaDimensions: (dimensions) => {
+    const { project, pushHistory } = get();
+    pushHistory();
+    set({
+      project: {
+        ...project,
+        panoramaDimensions: dimensions,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  },
+
   setMeshyApiKey: (key) => {
     const { project } = get();
     set({
       project: {
         ...project,
         meshyApiKey: key,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+  },
+
+  setReconstructionPhotos: (photos) => {
+    const { project } = get();
+    set({
+      project: {
+        ...project,
+        reconstructionPhotos: photos,
         updatedAt: new Date().toISOString(),
       },
     });

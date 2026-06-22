@@ -8,6 +8,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        'studio-bg': 'var(--studio-bg)',
+        'studio-panel': 'var(--studio-panel)',
+        'studio-border': 'var(--studio-border)',
+        'studio-text': 'var(--studio-text)',
+        'studio-text-muted': 'var(--studio-text-muted)',
         studio: {
           50: '#f8f9fa',
           100: '#e9ecef',

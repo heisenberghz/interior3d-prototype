@@ -7,10 +7,12 @@ import { FloorPlane } from './FloorPlane';
 import { WallSegments } from './WallSegments';
 import { FurnitureObject } from './FurnitureObject';
 import { RoomScanObject } from './RoomScanObject';
+import { PanoramaSphere } from './PanoramaSphere';
+import { PanoramaRoomBox } from './PanoramaRoomBox';
 
 export function SceneContent() {
   const { project } = useEditorStore();
-  const { objects, viewMode, roomPhoto } = project;
+  const { objects, viewMode, roomPhoto, panoramaUrl, panoramaMode } = project;
   const { camera } = useThree();
 
   // In photo mode, position camera to match original photo
@@ -22,17 +24,28 @@ export function SceneContent() {
     );
   }
 
+  // In panorama mode, reset camera to center for proper 360 rotation
+  if (viewMode === 'panorama' && panoramaMode === 'sphere') {
+    camera.position.set(0, 1.6, 0.1); // Camera at center, slightly offset to avoid OrbitControls division-by-zero
+  }
+
+  const isPanoramaActive = viewMode === 'panorama' && !!panoramaUrl;
+
   return (
     <>
       {/* Room photo as background plane */}
-      {viewMode !== 'photo' && <RoomPhotoPlane />}
+      {viewMode !== 'photo' && !isPanoramaActive && <RoomPhotoPlane />}
 
       {/* 3D Room Scan model */}
-      <RoomScanObject />
+      {!isPanoramaActive && <RoomScanObject />}
 
       {/* Procedural room geometry */}
-      <FloorPlane />
-      <WallSegments />
+      {!isPanoramaActive && <FloorPlane />}
+      {!isPanoramaActive && <WallSegments />}
+
+      {/* Panorama elements */}
+      {isPanoramaActive && panoramaMode === 'sphere' && <PanoramaSphere />}
+      {isPanoramaActive && panoramaMode === 'room_box' && <PanoramaRoomBox />}
 
       {/* Placed furniture objects */}
       {objects.map((obj) => (

@@ -8,7 +8,9 @@ import { SceneContent } from './SceneContent';
 
 export function Viewport3D() {
   const { project } = useEditorStore();
-  const { viewMode } = project;
+  const { viewMode, panoramaUrl, panoramaMode } = project;
+
+  const isPanoramaSphere = viewMode === 'panorama' && panoramaMode === 'sphere';
 
   return (
     <div className="canvas-container">
@@ -20,21 +22,21 @@ export function Viewport3D() {
         <Suspense fallback={null}>
           <PerspectiveCamera
             makeDefault
-            position={[0, 2, 8]}
-            fov={45}
+            position={isPanoramaSphere ? [0, 1.6, 0.1] : [0, 2, 8]}
+            fov={isPanoramaSphere ? 60 : 45}
             near={0.1}
             far={100}
           />
 
           <OrbitControls
             makeDefault
-            enablePan={true}
+            enablePan={!isPanoramaSphere}
             enableZoom={true}
             enableRotate={true}
-            minDistance={2}
-            maxDistance={20}
-            maxPolarAngle={Math.PI / 2 - 0.05}
-            target={[0, 1, 0]}
+            minDistance={isPanoramaSphere ? 0.1 : 2}
+            maxDistance={isPanoramaSphere ? 10 : 20}
+            maxPolarAngle={isPanoramaSphere ? Math.PI - 0.05 : Math.PI / 2 - 0.05}
+            target={isPanoramaSphere ? [0, 1.6, 0] : [0, 1, 0]}
           />
 
           <ambientLight intensity={0.6} />
@@ -59,18 +61,19 @@ export function Viewport3D() {
             fadeDistance={25}
             fadeStrength={1}
             infiniteGrid
+            visible={!isPanoramaSphere}
           />
 
           <SceneContent />
         </Suspense>
       </Canvas>
 
-      <ViewportOverlay viewMode={viewMode} />
+      <ViewportOverlay viewMode={viewMode} showPanorama={!!panoramaUrl} />
     </div>
   );
 }
 
-function ViewportOverlay({ viewMode }: { viewMode: string }) {
+function ViewportOverlay({ viewMode, showPanorama }: { viewMode: string; showPanorama: boolean }) {
   const { setViewMode } = useEditorStore();
 
   return (
@@ -83,6 +86,16 @@ function ViewportOverlay({ viewMode }: { viewMode: string }) {
       >
         3D View
       </button>
+      {showPanorama && (
+        <button
+          onClick={() => setViewMode('panorama')}
+          className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${
+            viewMode === 'panorama' ? 'bg-accent-500 text-white' : 'text-studio-300 hover:text-white'
+          }`}
+        >
+          Panorama 360°
+        </button>
+      )}
       <button
         onClick={() => setViewMode('before-after')}
         className={`px-3 py-1.5 text-xs font-medium rounded transition-colors ${

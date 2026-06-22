@@ -49,8 +49,8 @@ export function RoomScanObject() {
     );
   }, [roomScanUrl]);
 
-  if (error) {
-    return null; // Silent fail, or log. UI handles display.
+  if (error || roomScanUrl === 'simulated-room') {
+    return <ProceduralRoom />;
   }
 
   if (!gltf) return null;
@@ -62,5 +62,49 @@ export function RoomScanObject() {
       rotation={[0, 0, 0]} 
       scale={[1, 1, 1]} 
     />
+  );
+}
+
+function ProceduralRoom() {
+  return (
+    <group>
+      {/* Procedural Floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+        <planeGeometry args={[10, 10]} />
+        <meshStandardMaterial color="#d4c5b5" roughness={0.75} metalness={0.1} />
+      </mesh>
+
+      {/* Back Wall */}
+      <mesh position={[0, 2, -5]} castShadow receiveShadow>
+        <boxGeometry args={[10, 4, 0.2]} />
+        <meshStandardMaterial color="#f0ede9" roughness={0.9} />
+      </mesh>
+
+      {/* Left Wall */}
+      <mesh position={[-5, 2, 0]} rotation={[0, Math.PI / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[10, 4, 0.2]} />
+        <meshStandardMaterial color="#ebe7e0" roughness={0.9} />
+      </mesh>
+
+      {/* Right Wall */}
+      <mesh position={[5, 2, 0]} rotation={[0, -Math.PI / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[10, 4, 0.2]} />
+        <meshStandardMaterial color="#ebe7e0" roughness={0.9} />
+      </mesh>
+
+      {/* Baseboards */}
+      <mesh position={[0, 0.1, -4.9]} castShadow>
+        <boxGeometry args={[10, 0.2, 0.1]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
+      </mesh>
+      <mesh position={[-4.9, 0.1, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
+        <boxGeometry args={[10, 0.2, 0.1]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
+      </mesh>
+      <mesh position={[4.9, 0.1, 0]} rotation={[0, -Math.PI / 2, 0]} castShadow>
+        <boxGeometry args={[10, 0.2, 0.1]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
+      </mesh>
+    </group>
   );
 }
